@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 
 /*
- * Physical laws, cycled while the headline is hovered: one every 0.5 s. Several echo the
+ * Physical laws, cycled in the home snippet once it is written: one every 0.5 s. Several echo the
  * phenomena (the grating and refraction behind the Room of Light, drag-free oscillators for the
  * glasses, waves and heat). Written in plain Unicode so they set in the brand's own type.
  */

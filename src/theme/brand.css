@@ -197,7 +197,7 @@ a.tab:hover { background: var(--agp-hover); }
 }
 .title em { display: block; }
 
-/* Mystery code: hovering the headline reveals a snippet under it. It is laid out out of flow,
+/* Mystery code: a snippet types itself under the headline on load. It is laid out out of flow,
  * so revealing it never moves the headline. */
 .hero {
   /* Room for up to four snippet lines is reserved below the headline, so headline and snippet
@@ -206,8 +206,6 @@ a.tab:hover { background: var(--agp-hover); }
   --snip-size: clamp(11.5px, 0.95vw, 13.5px);
   justify-self: stretch;
   margin-bottom: calc(var(--snip-gap) + 4 * 1.7 * var(--snip-size));
-  outline: none;
-  cursor: default;
 }
 .hero-caret {
   display: inline-block;
@@ -219,10 +217,7 @@ a.tab:hover { background: var(--agp-hover); }
   animation: caret 1.1s steps(1) infinite;
   transition: opacity var(--agp-motion-base) var(--ease);
 }
-.hero:hover .hero-caret,
-.hero.is-open .hero-caret { background: var(--live); }
 .hero.is-open .hero-caret { animation: none; opacity: 0; }
-.hero:focus-visible .title { outline: 1px solid var(--live); outline-offset: 8px; border-radius: 4px; }
 
 .mystery {
   position: absolute;
@@ -253,7 +248,7 @@ a.tab:hover { background: var(--agp-hover); }
 .mc-caret.is-idle { animation: caret 1.1s steps(1) infinite; }
 @keyframes caret { 50% { opacity: 0; } }
 
-/* Equations: one every 0.5 s while the headline is hovered. Each fades in; none fades out. */
+/* Equations: one every 0.5 s once the snippet is written. Each fades in; none fades out. */
 .eq { display: inline-block; white-space: nowrap; animation: eq-in var(--agp-motion-fast) var(--ease) both; }
 @keyframes eq-in { from { opacity: 0; transform: translateY(2px); } to { opacity: 1; transform: none; } }
 
@@ -383,7 +378,7 @@ a.tab:hover { background: var(--agp-hover); }
   }
   .void, .vignette { inset: var(--area-top) var(--edge) auto var(--edge); }
   .hero { grid-row: 1; align-self: start; margin-bottom: 0; }
-  /* Stacked: the snippet takes its own space under the headline (tap to reveal). */
+  /* Stacked: the snippet takes its own space under the headline. */
   .mystery { position: static; margin-top: 18px; max-height: 0; overflow: hidden; transition: opacity var(--agp-motion-base) var(--ease), max-height var(--agp-motion-slow) var(--ease); }
   .hero.is-open .mystery { max-height: 9em; }
   .title { font-size: clamp(44px, 9vw, 88px); }
