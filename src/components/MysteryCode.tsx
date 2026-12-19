@@ -1,11 +1,11 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { useEffect, useState, type ReactNode } from 'react'
 import Equations from './Equations'
 
 /*
- * "Mystery code": hovering the headline (tapping it on touch screens, focusing it by keyboard)
- * types a short snippet under it, a hint at what AG is for without explaining it. A caret keeps
- * blinking on the last line once it is written, and the argument of simulate(…) starts cycling
- * through physical laws. Reduced motion shows the finished snippet at once.
+ * "Mystery code": shortly after the page opens, a short snippet types itself under the headline,
+ * a hint at what AG is for without explaining it. A caret keeps blinking on the last line once it
+ * is written, and the argument of simulate(…) starts cycling through physical laws. Reduced motion
+ * shows the finished snippet at once.
  */
 
 /** A run of text and its role: k keyword (ink), s the slot the equations replace, default muted. */
@@ -19,6 +19,8 @@ const CODE: Line[] = [
   [['}']]
 ]
 
+/** The headline is read first; then the snippet starts. */
+const START_DELAY = 900
 const CHAR_MS = 24
 const LINE_PAUSE = 140
 
@@ -41,27 +43,29 @@ const TOTAL = SCHEDULE[SCHEDULE.length - 1]!.start + SCHEDULE[SCHEDULE.length - 
 export default function MysteryCode({ children }: { children: ReactNode }) {
   const [open, setOpen] = useState(false)
   const [t, setT] = useState(0)
-  const raf = useRef(0)
-  const lastPointer = useRef<string>('mouse')
 
-  // Types from the start each time it opens; replaying is part of the fun.
   useEffect(() => {
-    cancelAnimationFrame(raf.current)
-    setT(0)
-    if (!open) return
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      setOpen(true)
       setT(TOTAL)
       return
     }
-    const t0 = performance.now()
-    const tick = () => {
-      const e = performance.now() - t0
-      setT(Math.min(e, TOTAL))
-      if (e < TOTAL) raf.current = requestAnimationFrame(tick)
+    let raf = 0
+    const timer = window.setTimeout(() => {
+      setOpen(true)
+      const t0 = performance.now()
+      const tick = () => {
+        const e = performance.now() - t0
+        setT(Math.min(e, TOTAL))
+        if (e < TOTAL) raf = requestAnimationFrame(tick)
+      }
+      tick()
+    }, START_DELAY)
+    return () => {
+      window.clearTimeout(timer)
+      cancelAnimationFrame(raf)
     }
-    tick()
-    return () => cancelAnimationFrame(raf.current)
-  }, [open])
+  }, [])
 
   const written = open && t >= TOTAL
   const lines = CODE.map((line, i) => {
@@ -78,17 +82,7 @@ export default function MysteryCode({ children }: { children: ReactNode }) {
   const caretAt = lines.reduce((at, n, i) => (n === null ? at : i), -1)
 
   return (
-    <div
-      className={`hero ${open ? 'is-open' : ''}`}
-      tabIndex={0}
-      onPointerDown={(e) => (lastPointer.current = e.pointerType)}
-      onPointerEnter={(e) => e.pointerType === 'mouse' && setOpen(true)}
-      onPointerLeave={(e) => e.pointerType === 'mouse' && setOpen(false)}
-      onClick={() => lastPointer.current !== 'mouse' && setOpen((o) => !o)}
-      // Keyboard focus opens it; a tap or click also focuses, and is handled above instead.
-      onFocus={(e) => e.currentTarget.matches(':focus-visible') && setOpen(true)}
-      onBlur={() => setOpen(false)}
-    >
+    <div className={`hero ${open ? 'is-open' : ''}`}>
       {children}
       <pre className="mystery" aria-hidden="true">
         {lines.map((n, i) =>
